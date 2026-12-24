@@ -120,7 +120,7 @@ def submit(request, course_id):
     submission_id = submission.id
 
     return HttpResponseRedirect(reverse(
-        viewname='onlinecourse:exam_result',
+        viewname='onlinecourse:show_exam_result',
         args=(course_id, submission_id,)
     ))
 
@@ -151,6 +151,7 @@ def show_exam_result(request, course_id, submission_id):
         enrollment__user=request.user
     )
     choices = submission.choices.all()
+    selected_ids = list(choices.values_list('id', flat=True))
 
     total_score = 0
     questions = course.question_set.all()
@@ -165,6 +166,7 @@ def show_exam_result(request, course_id, submission_id):
     context['course'] = course
     context['grade'] = total_score
     context['choices'] = choices
+    context['selected_ids'] = selected_ids
 
     return render(request, 'onlinecourse/exam_result_bootstrap.html', context)
 
